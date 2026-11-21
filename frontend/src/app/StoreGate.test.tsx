@@ -12,4 +12,11 @@ describe('매장 확인', () => {
         expect(await screen.findByRole('heading', { name: '매장 등록' })).toBeInTheDocument()
         expect(router.state.location.pathname).toBe('/start')
     })
+
+    it('매장 있음 → /start로 오면 /settings/store', async () => {
+        const { router } = renderRoute('/start')
+
+        expect(await screen.findByRole('heading', { name: '매장 수정' })).toBeInTheDocument()
+        expect(router.state.location.pathname).toBe('/settings/store')
+    })
 })
