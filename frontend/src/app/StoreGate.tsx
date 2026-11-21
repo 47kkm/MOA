@@ -13,6 +13,12 @@ export default function StoreGate() {
         )
     }
 
+    if (data.length > 0 && pathname === '/start') {
+        return (
+            <Navigate to='/settings/store' replace />
+        )
+    }
+
     return (
         <Outlet />
     )
