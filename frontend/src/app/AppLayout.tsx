@@ -1,5 +1,6 @@
 import TopBar from "./TopBar.tsx";
 import {Outlet} from "react-router";
+import SideMenu from "./SideMenu.tsx";
 
 export default function AppLayout() {
     return (
@@ -7,6 +8,7 @@ export default function AppLayout() {
             <TopBar />
             <main>
                 <Outlet />
+                <SideMenu />
             </main>
         </>
     )
