@@ -6,10 +6,12 @@ export default function AppLayout() {
     return (
         <>
             <TopBar />
-            <main>
-                <Outlet />
+            <div>
                 <SideMenu />
-            </main>
+                <main>
+                    <Outlet />
+                </main>
+            </div>
         </>
     )
 }

@@ -31,7 +31,9 @@ export default function SideMenu() {
                 {makeMenuStructure(MAIN_MENU)}
                 <li>
                     설정
-                    {makeMenuStructure(SETTING_MENU)}
+                    <ul>
+                        {makeMenuStructure(SETTING_MENU)}
+                    </ul>
                 </li>
             </ul>
         </nav>
