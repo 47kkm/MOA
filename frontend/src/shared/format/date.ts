@@ -9,3 +9,12 @@ export const formatDate = (date: string): string => {
 
     return `${date} (${DAY_STRING[currDayIndex]})`
 }
+
+export const today = (): string => {
+    const rawToday = new Date();
+    const year = rawToday.getFullYear()
+    const month = rawToday.getMonth() + 1
+    const date = rawToday.getDate()
+
+    return `${year}-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}`
+}
