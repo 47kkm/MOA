@@ -12,4 +12,11 @@ describe('메뉴', () => {
 
         expect(await screen.findByRole('heading', { name: '매출' })).toBeInTheDocument()
     })
+
+    it('/expenses → 비용 메뉴만 강조', async () => {
+        renderRoute('/expenses')
+
+        expect(await screen.findByRole('link', { name: '비용' })).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByRole('link', { name: '대시보드' })).not.toHaveAttribute('aria-current')
+    })
 })
