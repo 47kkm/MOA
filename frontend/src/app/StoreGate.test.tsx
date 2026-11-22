@@ -34,4 +34,11 @@ describe('매장 확인', () => {
 
         expect(await screen.findByText('매장 id 1')).toBeInTheDocument()
     })
+
+    it('매장 불러오기 실패 → 불러오지 못했어요 표시', async () => {
+        server.use(http.get('/api/stores', () => new HttpResponse(null, { status: 500 })))
+        renderRoute('/')
+
+        expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument()
+    })
 })
