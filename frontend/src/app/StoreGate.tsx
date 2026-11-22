@@ -1,5 +1,6 @@
 import {Navigate, Outlet, useLocation} from "react-router";
 import {useStores} from "../features/store";
+import {StoreIdContext} from "../shared/store-id";
 
 export default function StoreGate() {
     const { data, isPending, isError } = useStores();
@@ -7,7 +8,7 @@ export default function StoreGate() {
 
     if (isPending || isError) return null
 
-    if (data.length <= 0 && pathname !== '/start') {
+    if (data.length === 0 && pathname !== '/start') {
         return (
             <Navigate to='/start' replace />
         )
@@ -20,6 +21,8 @@ export default function StoreGate() {
     }
 
     return (
-        <Outlet />
+        <StoreIdContext value={data[0]?.id ?? null}>
+            <Outlet />
+        </StoreIdContext>
     )
 }
