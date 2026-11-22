@@ -3,13 +3,13 @@ import { renderRoute } from '../test/renderRoute'
 import userEvent from '@testing-library/user-event'
 import { useMutation } from '@tanstack/react-query'
 import AppLayout from './AppLayout'
-import { act, fireEvent, screen, waitForElementToBeRemoved } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { useToast } from '../shared/ui/toast'
 
 // 테스트 전용 화면: 누르면 0.1초 걸리는 저장을 한다
 function SaveProbe() {
     const { mutate } = useMutation({
-        mutationFn: () => new Promise((resolve) => setTimeout(resolve, 100)),
+        mutationFn: () => new Promise((resolve) => setTimeout(resolve, 1000)),
     })
     return <button onClick={() => mutate()}>저장</button>
 }
@@ -55,16 +55,22 @@ describe('레이아웃', () => {
         expect(await screen.findByRole('heading', { name: '매장 수정' })).toBeInTheDocument()
     })
 
-    it('저장 중 → 화면 전체 스피너, 끝나면 사라짐', async () => {
-        const user = userEvent.setup()
+    it('저장이 0.3초 넘게 걸림 → 0.3초부터 스피너, 끝나면 사라짐', async () => {
         renderRoute('/', [
             { element: <AppLayout />, children: [{ path: '/', element: <SaveProbe /> }] },
         ])
+        const button = await screen.findByRole('button', { name: '저장' })
+        vi.useFakeTimers()
 
-        await user.click(await screen.findByRole('button', { name: '저장' }))
+        fireEvent.click(button)
+        await act(() => vi.advanceTimersByTimeAsync(200))
+        expect(screen.queryByRole('status', { name: '저장 중' })).not.toBeInTheDocument()
 
-        expect(await screen.findByRole('status', { name: '저장 중' })).toBeInTheDocument()
-        await waitForElementToBeRemoved(() => screen.queryByRole('status', { name: '저장 중' }))
+        await act(() => vi.advanceTimersByTimeAsync(200))
+        expect(screen.getByRole('status', { name: '저장 중' })).toBeInTheDocument()
+
+        await act(() => vi.advanceTimersByTimeAsync(1000))
+        expect(screen.queryByRole('status', { name: '저장 중' })).not.toBeInTheDocument()
     })
 
     it('성공 토스트를 띄움 → 보였다가 2초 뒤 사라짐', async () => {
