@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../test/renderRoute'
 import userEvent from '@testing-library/user-event'
 import { useMutation } from '@tanstack/react-query'
-import { screen, waitForElementToBeRemoved } from '@testing-library/react'
 import AppLayout from './AppLayout'
+import { act, fireEvent, screen, waitForElementToBeRemoved } from '@testing-library/react'
+import { useToast } from '../shared/ui/toast'
 
 // 테스트 전용 화면: 누르면 0.1초 걸리는 저장을 한다
 function SaveProbe() {
@@ -11,6 +12,12 @@ function SaveProbe() {
         mutationFn: () => new Promise((resolve) => setTimeout(resolve, 100)),
     })
     return <button onClick={() => mutate()}>저장</button>
+}
+
+// 테스트 전용 화면: 누르면 성공 토스트를 띄운다
+function ToastProbe() {
+    const toast = useToast()
+    return <button onClick={() => toast.success('저장되었습니다')}>알림</button>
 }
 
 describe('레이아웃', () => {
@@ -52,5 +59,19 @@ describe('레이아웃', () => {
 
         expect(await screen.findByRole('status', { name: '저장 중' })).toBeInTheDocument()
         await waitForElementToBeRemoved(() => screen.queryByRole('status', { name: '저장 중' }))
+    })
+
+    it('성공 토스트를 띄움 → 보였다가 2초 뒤 사라짐', async () => {
+        renderRoute('/', [
+            { element: <AppLayout />, children: [{ path: '/', element: <ToastProbe /> }] },
+        ])
+        const button = await screen.findByRole('button', { name: '알림' })
+        vi.useFakeTimers()
+
+        fireEvent.click(button)
+        expect(screen.getByText('저장되었습니다')).toBeInTheDocument()
+
+        act(() => vi.advanceTimersByTime(2000))
+        expect(screen.queryByText('저장되었습니다')).not.toBeInTheDocument()
     })
 })
