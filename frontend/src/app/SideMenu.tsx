@@ -1,4 +1,5 @@
 import {NavLink} from "react-router";
+import {useStores} from "../features/store";
 
 interface MenuItem {
     to: string;
@@ -18,21 +19,30 @@ const SETTING_MENU: MenuItem[] = [
     { to: '/settings/categories', label: '비용 분류' },
 ]
 
-const makeMenuStructure = (target: MenuItem[]) => {
+const makeMenuStructure = (target: MenuItem[], hasStore: boolean) => {
     return target.map((item) => {
-        return <li key={item.to}><NavLink to={item.to}>{item.label}</NavLink></li>
+        return (
+            <li key={ item.to }>
+                {
+                    hasStore ? <NavLink to={ item.to }>{ item.label }</NavLink>
+                    : <span aria-disabled="true">{ item.label }</span>
+                }
+            </li>
+        )
     })
 }
 
 export default function SideMenu() {
+    const { data } = useStores();
+    const hasStore = (data?.length ?? 0) > 0;
     return (
         <nav>
             <ul>
-                {makeMenuStructure(MAIN_MENU)}
+                {makeMenuStructure(MAIN_MENU, hasStore)}
                 <li>
                     설정
                     <ul>
-                        {makeMenuStructure(SETTING_MENU)}
+                        {makeMenuStructure(SETTING_MENU, hasStore)}
                     </ul>
                 </li>
             </ul>
