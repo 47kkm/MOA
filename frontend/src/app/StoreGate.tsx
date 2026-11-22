@@ -6,7 +6,13 @@ export default function StoreGate() {
     const { data, isPending, isError } = useStores();
     const { pathname } = useLocation()
 
-    if (isPending || isError) return null
+    if (isPending) return null;
+
+    if (isError) {
+        return (
+            <p>불러오지 못했어요</p>
+        )
+    }
 
     if (data.length === 0 && pathname !== '/start') {
         return (
