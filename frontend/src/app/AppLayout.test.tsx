@@ -6,7 +6,7 @@ import AppLayout from './AppLayout'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { useToast } from '../shared/ui/toast'
 
-// 테스트 전용 화면: 누르면 0.1초 걸리는 저장을 한다
+// 테스트 전용 화면: 누르면 1초 걸리는 저장을 한다
 function SaveProbe() {
     const { mutate } = useMutation({
         mutationFn: () => new Promise((resolve) => setTimeout(resolve, 1000)),
