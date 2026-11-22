@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react";
 
 interface Toast {
-    success: (message: string) => void
+    success: (message: string) => void,
+    error: (message: string) => void,
 }
 
 export const ToastContext = createContext<Toast | null>(null);
