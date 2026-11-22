@@ -15,9 +15,15 @@ function SaveProbe() {
 }
 
 // 테스트 전용 화면: 누르면 성공 토스트를 띄운다
+// 테스트 전용 화면: 누르면 성공 · 실패 토스트를 띄운다
 function ToastProbe() {
     const toast = useToast()
-    return <button onClick={() => toast.success('저장되었습니다')}>알림</button>
+    return (
+        <>
+            <button onClick={() => toast.success('저장되었습니다')}>알림</button>
+            <button onClick={() => toast.error('저장하지 못했어요')}>실패 알림</button>
+        </>
+    )
 }
 
 describe('레이아웃', () => {
@@ -73,5 +79,19 @@ describe('레이아웃', () => {
 
         act(() => vi.advanceTimersByTime(2000))
         expect(screen.queryByText('저장되었습니다')).not.toBeInTheDocument()
+    })
+
+    it('실패 토스트를 띄움 → 빨간 알림, 2초 뒤 사라짐', async () => {
+        renderRoute('/', [
+            { element: <AppLayout />, children: [{ path: '/', element: <ToastProbe /> }] },
+        ])
+        const button = await screen.findByRole('button', { name: '실패 알림' })
+        vi.useFakeTimers()
+
+        fireEvent.click(button)
+        expect(screen.getByRole('alert')).toHaveTextContent('저장하지 못했어요')
+
+        act(() => vi.advanceTimersByTime(2000))
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 })
