@@ -3,12 +3,12 @@ import {useStores} from "../features/store";
 import {StoreIdContext} from "../shared/store-id";
 
 export default function StoreGate() {
-    const { data, isPending, isError } = useStores();
+    const { data, isPending, isLoadingError } = useStores();
     const { pathname } = useLocation()
 
     if (isPending) return null;
 
-    if (isError) {
+    if (isLoadingError) {
         return (
             <p>불러오지 못했어요</p>
         )
