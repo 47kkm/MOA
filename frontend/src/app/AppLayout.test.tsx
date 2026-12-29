@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useMutation } from '@tanstack/react-query'
 import AppLayout from './AppLayout'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { useToast } from '../shared/ui/toast'
+import { useToast } from '../shared/components/toast/toast'
 
 // 테스트 전용 화면: 누르면 1초 걸리는 저장을 한다
 function SaveProbe() {

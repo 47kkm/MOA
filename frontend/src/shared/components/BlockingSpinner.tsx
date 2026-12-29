@@ -1,5 +1,5 @@
 import { useIsMutating } from "@tanstack/react-query";
-import { useDelayed } from "./useDelayed.ts";
+import { useDelayed } from "../utils/useDelayed.ts";
 
 export default function BlockingSpinner() {
     const saving = useIsMutating() > 0;
