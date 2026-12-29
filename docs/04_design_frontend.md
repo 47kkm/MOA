@@ -1,6 +1,6 @@
 # MOA 프론트 설계
 
-- 시작 2026-11-17 · Claude 초안 · **★ F0-1~5 kei 결정 (2026-11-17, 전부 추천안) · F0-8 (2026-11-21, 추천안)**
+- 시작 2026-11-17 · Claude 초안 · **★ F0-1~5 kei 결정 (2026-11-17, 전부 추천안) · F0-8 (2026-11-21, 추천안) · F0-9~11 (2026-12-29)**
 - **누가 쓰나 (kei, 2026-11-17):** 0장 코어는 kei (`feat/frontend-core`, 2026-11-18~). 1장부터 화면은 Claude가 kei의 코어 위에 (00_start 일정 재계획)
 - **개발자 문서.** 화면을 어떻게 나누고 서버와 어떻게 주고받는지를 정한다
 - 원본은 따로 있다: 화면·문구·흐름은 기획서(03), API는 설계(04) 각 장의 N.7 HTTP 표
@@ -8,7 +8,7 @@
 
 | 장 | 화면 (03 장 번호와 같음) | 모듈 | 상태 |
 |---|---|---|---|
-| 0 | 공통 | — | ★ 6개 확정 (kei, 2026-11-17 · 11-21). 구현 중 (kei) |
+| 0 | 공통 | — | ★ 9개 확정 (kei, 2026-11-17 · 11-21 · 12-29). 구현 중 (kei) |
 | 1 | 매장 설정 | store | 초안 |
 | 2 | 비용 분류 | category | 초안 |
 | 3 | 매출 | sales | sales API 뒤 |
@@ -44,25 +44,54 @@
 | API 타입 | 손으로. Swagger 화면을 보며 | 확정 (F0-4) |
 | 테스트의 가짜 서버 | MSW | 확정 (F0-5) |
 
-### 0.2 폴더와 모듈 (F0-1)
+### 0.2 폴더와 모듈 (F0-1 · F0-9~11)
 
 ```
 frontend/src/
-├─ app/          시작점, 라우터, 레이아웃, 매장 확인(StoreGate)
-├─ shared/       어느 모듈도 모르는 것
-│  ├─ api/       fetch 감싸기, ApiError
-│  ├─ ui/        Button, Toast, ConfirmDialog, Spinner, LoadingArea, SlidePanel, MonthNav
-│  ├─ input/     MoneyInput, DateInput, TextInput (03 0.4)
-│  ├─ format/    금액 · 날짜 · 연월 표기 (03 0.3)
-│  └─ store-id/  지금 매장 id: useStoreId(). StoreGate가 넣고 화면은 꺼내기만 (F0-8)
-└─ features/     백엔드 모듈과 같은 이름
-   ├─ store/     index.ts · api.ts · queries.ts · types.ts · messages.ts · 화면 · 테스트
-   ├─ category/
-   ├─ expense/
-   ├─ budget/    (5장)
-   ├─ sales/     (3장)
-   └─ report/    (6 · 7장)
+├─ app/              앱 조립: 시작점, 라우터, 레이아웃, 매장 확인(StoreGate)
+├─ shared/           업무를 모르고 두 곳 이상이 쓰는 것 (F0-9)
+│  ├─ api/           fetch 감싸기, ApiError
+│  ├─ components/    부품 (F0-10): Toast, BlockingSpinner, LoadingArea, ConfirmDialog, SlidePanel,
+│  │                 Button, MonthNav, MoneyInput, DateInput, TextInput (03 0.4)
+│  │  └─ toast/      ToastProvider.tsx + toast.ts. 훅 · Context가 딸린 부품만 폴더 (F0-11)
+│  ├─ util/          그리지 않는 함수 · 훅 (F0-10): 금액 · 날짜 · 연월 표기 (03 0.3), useDelayed
+│  └─ store-id/      지금 매장 id: useStoreId(). StoreGate가 넣고 화면은 꺼내기만 (F0-8)
+├─ features/         백엔드 모듈과 같은 이름. 업무를 아는 코드
+│  ├─ store/         index.ts · api.ts · queries.ts · types.ts · messages.ts · 화면 · 테스트
+│  ├─ category/
+│  ├─ expense/
+│  ├─ budget/        (5장)
+│  ├─ sales/         (3장)
+│  └─ report/        (6 · 7장)
+└─ test/             테스트 준비 파일 (0.9)
 ```
+
+**새 파일의 자리** → 위에서부터 묻고, 처음 "예"인 자리에 둔다
+
+| # | 질문 | 예 → |
+|---|---|---|
+| 1 | 테스트 준비용인가? (가짜 서버, 렌더 도우미) | `test/` |
+| 2 | 앱 전체를 조립하거나 모든 화면을 감싸나? (라우터, 레이아웃, StoreGate) | `app/` |
+| 3 | 모듈 업무(매장 · 분류 · 비용 · 예산 · 매출 · 리포트)를 알거나, 한 모듈만 쓰나? | `features/<그 모듈>/`. 업무를 모르는데 둘째 모듈이 쓰게 되면 그때 `shared`로 옮김. 예외: 지금 매장 id는 7 |
+| 4 | 1~3이 아니다 = 업무를 모르고 두 곳 이상이 씀 (모듈 2개 이상, 또는 app과 모듈. 03 0장처럼 공통으로 정한 것 포함) | `shared/` 안에서 5~8 |
+| 5 | 서버와 주고받나? | `shared/api/` |
+| 6 | 화면에 그리나? (컴포넌트 + 그 컴포넌트를 쓰려고 만든 훅 · Context) | `shared/components/` |
+| 7 | 지금 매장 id인가? | `shared/store-id/` (F0-8) |
+| 8 | 나머지: 그리지 않는 함수 · 훅 | `shared/util/` |
+
+**부품 파일** (F0-11)
+- 부품 하나 = 파일 하나. 테스트는 옆에 (`LoadingArea.tsx` · `LoadingArea.test.tsx`)
+- Provider와 그 훅이 한 쌍이면 두 파일: `ToastProvider.tsx`(컴포넌트) + `toast.ts`(Context · 훅)
+  → 왜: 컴포넌트 파일은 컴포넌트만 내보내야 Fast Refresh가 된다 (ESLint `react-refresh/only-export-components`). 규칙을 끄는 예외는 두지 않음
+- 그런 부품만 이름 폴더로 묶는다 (`components/toast/`). 테스트 파일은 세지 않음. 폴더 안에 `index.ts`는 두지 않음 → `shared`는 경계 규칙(아래 표) 대상이 아님
+
+**React에서 같은 방식** (React는 폴더 구조에 공식 의견이 없다)
+
+| 정한 것 | 어디서 쓰는 방식인가 |
+|---|---|
+| 기능별 + 같이 쓰는 것만 `shared` (F0-1 · F0-9) | Bulletproof React의 기능별 구조. colocation: 쓰는 곳 가까이 두고, 같이 쓰게 되면 위로 올림 |
+| `components` · `util` (F0-10) | 가장 흔한 이름. Bulletproof `components/` · `utils/`, shadcn/ui `components/ui/` · `lib/utils.ts` |
+| Provider · 훅을 두 파일로 (F0-11) | Vite 템플릿의 ESLint 기본 규칙을 따름. 한 파일에 두는 방식(Kent C. Dodds 「How to use React Context effectively」)도 흔함 |
 
 | 규칙 | 백엔드에서 같은 규칙 | 막는 방법 |
 |---|---|---|
@@ -212,6 +241,9 @@ App
 | F0-6 | 주소의 매장 | `storeId`를 주소에 넣지 않음 (0.3) | Phase 1은 매장 하나 |
 | F0-7 | 다시 불러오기 범위 | 자기 모듈 키만 (0.5) | 남의 키를 알면 모듈 경계가 무너짐. 화면에 들어갈 때 다시 불러와서 충분 |
 | F0-8 | 화면이 `storeId`를 받는 길 | **확정 (kei, 2026-11-21)** B: `shared/store-id`의 `useStoreId()` (React Context). StoreGate가 값을 넣고 화면은 꺼내기만. A: `features/store`가 `useStoreId()`를 내보내고 각 모듈이 import | 백엔드 D1-5와 같은 모양: 매장 확인은 한 곳(인터셉터 ↔ StoreGate), 다른 모듈은 `storeId`만 받음. A는 모든 모듈이 store에 의존 (백엔드가 피한 모양) |
+| F0-9 | `shared`에 두는 것 | **확정 (kei, 2026-12-29)** 업무를 모르고 두 곳 이상이 쓰는 것만. 한 모듈만 쓰면 업무를 몰라도 그 모듈 안에 두고, 둘째가 쓰면 옮김. 예외 `store-id` (F0-8). 이전: "어느 모듈도 모르는 것" (위 셋이 아니면 전부) | 이전 기준으로는 한 곳만 쓰는 것도 `shared`에 들어가 이름과 어긋남. 새 파일 자리를 질문으로 정할 수 있게 함 (0.2) |
+| F0-10 | `shared` 안 이름 | **확정 (kei, 2026-12-29)** `ui/` → `components/` (`input/`도 합침), `format/` → `util/` (`useDelayed`도). 다른 안: `ui/` 유지 (FSD 관례) | 나누는 기준은 "무엇을 하나": 그리면 `components`, 안 그리면 `util`. `ui`는 마크업 · 스타일로 읽혀 훅 · Context가 들어 있으면 어색함. React 컴포넌트는 마크업과 로직을 같이 가짐 |
+| F0-11 | Provider + 훅 부품의 파일 | **확정 (kei, 2026-12-29)** C: 두 파일로 나누고, 그런 부품만 이름 폴더로 묶음 (`components/toast/`). A: 한 파일 + ESLint 주석으로 규칙 끔. B: 나누고 평평하게 | 규칙에 예외를 두지 않음 (언제 꺼도 되나 판단이 안 생김). 마크업을 고칠 때 Fast Refresh가 됨. 짝이 폴더로 보임. 그런 부품은 1~2개라 깊어지는 곳이 적음 |
 
 ---
 
