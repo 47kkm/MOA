@@ -3,14 +3,17 @@ import {useStores} from "../features/store";
 import {StoreIdContext} from "../shared/store-id";
 
 export default function StoreGate() {
-    const { data, isPending, isLoadingError } = useStores();
+    const { data, isPending, isLoadingError, refetch } = useStores();
     const { pathname } = useLocation()
 
     if (isPending) return null;
 
     if (isLoadingError) {
         return (
-            <p>불러오지 못했어요</p>
+            <>
+                <p>불러오지 못했어요</p>
+                <button type="button" onClick={() => refetch()}>다시 시도</button>
+            </>
         )
     }
 
