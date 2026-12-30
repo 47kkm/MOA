@@ -67,4 +67,16 @@ describe('매장 확인', () => {
 
         expect(await screen.findByText('다시 불러오기 실패')).toBeInTheDocument()
     })
+
+    it('매장 불러오기 실패 → 다시 시도를 누르면 화면', async () => {
+        const user = userEvent.setup()
+        server.use(http.get('/api/stores', () => new HttpResponse(null, { status: 500 }), { once: true }))
+        renderRoute('/', [
+            { element: <StoreGate />, children: [{ path: '/', element: <StoreIdProbe /> }] },
+        ])
+
+        await user.click(await screen.findByRole('button', { name: '다시 시도' }))
+
+        expect(await screen.findByText('매장 id 1')).toBeInTheDocument()
+    })
 })
