@@ -14,7 +14,6 @@ function SaveProbe() {
     return <button type="button" onClick={() => mutate()}>저장</button>
 }
 
-// 테스트 전용 화면: 누르면 성공 토스트를 띄운다
 // 테스트 전용 화면: 누르면 성공 · 실패 토스트를 띄운다
 function ToastProbe() {
     const toast = useToast()
