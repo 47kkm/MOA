@@ -501,7 +501,7 @@ MOA/
 
 | 순서 | kei | AI |
 |---|---|---|
-| 1 | 코어 PR 머지 (`feat/frontend-core`) | |
+| 1 | ~~코어 PR 머지 (`feat/frontend-core`)~~ → PR #8 머지 (2026-12-30) | |
 | 2 | 매장 설정 화면 (`feat/store-settings`) | 화면: 비용 분류 → 비용 → 예산 (코어 머지 뒤) |
 | 3 | 백엔드 복습 → sales TDD (Flyway `V6__`) | |
 | sales 머지 뒤 | 리뷰 | report 구현, 매출 · 대시보드 · 리포트 화면 |
