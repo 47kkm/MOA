@@ -43,4 +43,14 @@ export default defineConfig([
       }],
     },
   },
+  // button은 type을 꼭 적는다 → 왜: form 안에서는 기본값이 submit이라, 누르면 폼이 제출된다
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "JSXOpeningElement[name.name='button']:not(:has(JSXAttribute[name.name='type']))",
+        message: 'button에는 type을 적어요 (form 안에서 기본값이 submit)',
+      }],
+    },
+  },
 ])

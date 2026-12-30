@@ -18,7 +18,7 @@ function RefetchProbe() {
     const { isError, refetch } = useStores()
     return (
         <>
-            <button onClick={() => refetch()}>다시 불러오기</button>
+            <button type="button" onClick={() => refetch()}>다시 불러오기</button>
             {isError && <p>다시 불러오기 실패</p>}
         </>
     )

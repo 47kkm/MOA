@@ -11,7 +11,7 @@ function SaveProbe() {
     const { mutate } = useMutation({
         mutationFn: () => new Promise((resolve) => setTimeout(resolve, 1000)),
     })
-    return <button onClick={() => mutate()}>저장</button>
+    return <button type="button" onClick={() => mutate()}>저장</button>
 }
 
 // 테스트 전용 화면: 누르면 성공 토스트를 띄운다
@@ -20,8 +20,8 @@ function ToastProbe() {
     const toast = useToast()
     return (
         <>
-            <button onClick={() => toast.success('저장되었습니다')}>알림</button>
-            <button onClick={() => toast.error('저장하지 못했어요')}>실패 알림</button>
+            <button type="button" onClick={() => toast.success('저장되었습니다')}>알림</button>
+            <button type="button" onClick={() => toast.error('저장하지 못했어요')}>실패 알림</button>
         </>
     )
 }
