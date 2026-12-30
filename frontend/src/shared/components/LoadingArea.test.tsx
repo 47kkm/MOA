@@ -3,6 +3,7 @@ import { renderRoute } from '../../test/renderRoute'
 import LoadingArea from './LoadingArea'
 import { act, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 
 // 테스트 전용 화면: 받은 load 함수로 목록을 불러와 LoadingArea 안에 보여 준다
 function ListProbe({ load }: { load: () => Promise<string[]> }) {
@@ -41,5 +42,21 @@ describe('로딩 영역', () => {
         await act(() => vi.advanceTimersByTimeAsync(1000))
         expect(screen.queryByRole('status', { name: '불러오는 중' })).not.toBeInTheDocument()
         expect(screen.getByText('커피')).toBeInTheDocument()
+    })
+
+    it('불러오기 실패 → 불러오지 못했어요, 다시 시도를 누르면 내용', async () => {
+        const user = userEvent.setup()
+        let calls = 0
+        const failOnce = async () => {
+            calls += 1
+            if (calls === 1) throw new Error('첫 번째는 실패')
+            return ['커피']
+        }
+        renderRoute('/', [{ path: '/', element: <ListProbe load={failOnce} /> }])
+
+        expect(await screen.findByText('불러오지 못했어요')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: '다시 시도' }))
+        expect(await screen.findByText('커피')).toBeInTheDocument()
     })
 })
