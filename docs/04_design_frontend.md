@@ -128,9 +128,15 @@ budget  ──▶ category     예산 항목에 고를 상위 (5장)
 ```
 앱 시작 → GET /api/stores (StoreGate)
  ├ 0개 → 어느 주소든 /start. 메뉴는 보이되 비활성
- └ 1개 → 그 매장의 id를 storeId로 씀 (useStoreId()로 화면에 넘김, F0-8). /start로 오면 /settings/store로
+ └ 1개 → 그 매장의 id를 storeId로 씀 (useStoreId()로 화면에 넘김, F0-8)
 어느 응답이든 404 STORE_NOT_FOUND → 매장 목록 다시 → /start (04 0.6)
+/start인데 매장 있음 → /settings/store. StartPage가 보냄 (등록 요청 전일 때만)
 ```
+
+- `/start` + 매장 있음 → `/settings/store`는 StoreGate가 아니라 StartPage가 맡는다 → **확정 (kei, 2027-01-02)**
+  - 왜: StoreGate가 맡으면 등록 성공 직후(매장 생김, 아직 `/start`) 수정 화면으로 먼저 보내 버려 "등록 → 대시보드"(03 1.5)와 부딪힘. 페이지가 사라져 `mutate`의 `onSuccess`(대시보드로 이동)도 불리지 않음
+  - StartPage는 등록 요청을 보내기 전(mutation `isIdle`)일 때만 보낸다. 등록 성공 뒤에는 StartPage가 `/`로 이동
+  - 다른 안: StoreGate가 `/`로 보냄 → 03의 "이미 매장이 있는데 등록 주소 → 수정 화면"이 바뀌어 고르지 않음
 
 - 주소에 `storeId`를 넣지 않는다 → 왜: Phase 1은 매장 하나. Phase 2 로그인 때 "내 매장"으로 바뀌는 자리
 
